@@ -1,0 +1,106 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model book {
+  id        Int         @id @default(autoincrement())
+  kosId     Int
+  userId    Int
+  startDate DateTime
+  endDate   DateTime
+  status    book_status
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  kos       kos         @relation(fields: [kosId], references: [id])
+  user      user        @relation(fields: [userId], references: [id])
+
+  @@index([kosId])
+  @@index([userId])
+}
+
+model kos {
+  id            Int           @id @default(autoincrement())
+  userId        Int
+  name          String
+  address       String
+  description   String
+  pricePerMonth Float
+  gender        kos_gender
+  book          book[]
+  user          user          @relation(fields: [userId], references: [id])
+  kosfacility   kosfacility[]
+  kosimage      kosimage[]
+  review        review[]
+
+  @@index([userId])
+}
+
+model kosfacility {
+  id       Int    @id @default(autoincrement())
+  kosId    Int
+  facility String
+  kos      kos    @relation(fields: [kosId], references: [id])
+
+  @@index([kosId])
+}
+
+model kosimage {
+  id    Int    @id @default(autoincrement())
+  kosId Int
+  file  String
+  kos   kos    @relation(fields: [kosId], references: [id])
+
+  @@index([kosId])
+}
+
+model review {
+  id        Int      @id @default(autoincrement())
+  kosId     Int
+  userId    Int
+  comment   String
+  rating    Int      @default(0)
+  reply     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  kos   kos   @relation(fields: [kosId], references: [id])
+  user  user  @relation(fields: [userId], references: [id])
+
+  @@index([kosId])
+  @@index([userId])
+}
+
+model user {
+  id          Int       @id @default(autoincrement())
+  name        String
+  email       String    @unique
+  password    String
+  role        user_role
+  phone       String
+  userPicture String?
+  book        book[]
+  kos         kos[]
+  review      review[]
+}
+
+enum user_role {
+  owner
+  society
+}
+
+enum book_status {
+  pending
+  accept
+  reject
+}
+
+enum kos_gender {
+  male
+  female
+  all
+}
